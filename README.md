@@ -187,7 +187,10 @@ claude-statusline ⎇ main                             3 mod │ +182 -47
   becomes `Opus 5 1M`), and the reasoning effort: `low`, `med`, `high`, `xhi`,
   or `max`. A model without an effort setting shows the name alone.
 - **Ctx** — how full the context window is, 0–100%, and the token count in
-  thousands
+  thousands. After the first compaction, `x2` between the label and the bar
+  counts how many times the session has been compacted: amber at 1, orange at
+  2, coral at 3, bold crimson from 4, with `!` from 5 and `!!` from 10. It is
+  counted from the session transcript, so it survives a restart of the TUI
 - **5h / 7d** — the 5-hour and 7-day rate-limit windows: usage, elapsed time,
   and `↻` the time until the reset
 - **Fable** — the same for the Fable weekly quota. It resets with the 7-day

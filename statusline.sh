@@ -2,9 +2,10 @@
 # Claude Code statusline, two rows:
 #   dir ⎇ branch                         3 mod │ +182 -47
 #
-#   ★ Model · effort │ Ctx ▓▓░ 9% 90k │ 5h ▓░░ 4% ↻2h │ 7d ▓▓░ 16% ↻3d10h
+#   ★ Model · effort │ Ctx x2 ▓▓░ 9% 90k │ 5h ▓░░ 4% ↻ 2h │ 7d ▓▓░ 16% ↻ 3d10h
 # On a monthly usage budget (pay-per-token orgs) the limits read instead:
-#   ★ Model · effort │ Ctx ▓▓░ 9% 90k │ $ ▓▓▓░░ 52% 1040/2000 ↻1d
+#   ★ Model · effort │ Ctx x2 ▓▓░ 9% 90k │ $ ▓▓▓░░ 52% 1040/2000 ↻ 1d
+# `x2` counts compactions in this session, and is left out before the first.
 # Reads the statusline JSON from stdin (see https://code.claude.com/docs/en/statusline.md)
 
 input=$(cat)
@@ -13,7 +14,7 @@ input=$(cat)
 # empty field would shift every value after it. `d` keeps the text fields
 # non-empty. A path cannot hold U+001F, so it stands in for "no directory"
 # and is cleared right after the read.
-IFS=$'\t' read -r model effort dir version ctx_pct ctx_tokens five_pct five_reset week_pct week_reset <<<"$(jq -r '
+IFS=$'\t' read -r model effort dir version ctx_pct ctx_tokens five_pct five_reset week_pct week_reset transcript <<<"$(jq -r '
 def d($fallback): if (. // "") == "" then $fallback else . end;
 [
   (.model.display_name | d("?")),
@@ -25,10 +26,12 @@ def d($fallback): if (. // "") == "" then $fallback else . end;
   (.rate_limits.five_hour.used_percentage // -1 | round),
   (.rate_limits.five_hour.resets_at // 0),
   (.rate_limits.seven_day.used_percentage // -1 | round),
-  (.rate_limits.seven_day.resets_at // 0)
+  (.rate_limits.seven_day.resets_at // 0),
+  (.transcript_path | d("\u001f"))
 ] | @tsv' <<<"$input")"
 [[ $dir == $'\x1f' ]] && dir=""
 [[ $effort == $'\x1f' ]] && effort=""   # absent for models without an effort setting
+[[ $transcript == $'\x1f' ]] && transcript=""
 
 # --- Fable weekly window: not in the statusline JSON. Primary source is the
 # CLI's own persisted copy of its last successful /api/oauth/usage fetch
@@ -517,7 +520,24 @@ eff=$(effort_label "$effort")
 row2+=("$seg")
 
 if (( ctx_pct >= 0 )); then
-  seg="${DIM}Ctx${RESET} $(bar "$ctx_pct" 10 ctx_color)"
+  seg="${DIM}Ctx${RESET} "
+  # Compactions: Claude Code writes one compact_boundary record into the
+  # transcript per compaction. The full prefix keeps a transcript that merely
+  # quotes the word (escaped as \"subtype\") from counting. Hidden at zero.
+  cmp_n=0
+  [[ -f $transcript ]] && cmp_n=$(grep -c '"type":"system","subtype":"compact_boundary"' "$transcript")
+  if (( cmp_n > 0 )); then
+    # four steps that each keep 3:1 contrast on a dark and on a light background
+    case $cmp_n in
+      1) cmp_col='38;2;190;130;0' ;;    # amber
+      2) cmp_col='38;2;220;95;0' ;;     # orange
+      3) cmp_col='38;2;230;70;70' ;;    # coral
+      *) cmp_col='1;38;2;215;35;60' ;;  # crimson, bold
+    esac
+    cmp_bang=""; (( cmp_n >= 5 )) && cmp_bang="!"; (( cmp_n >= 10 )) && cmp_bang="!!"
+    seg+="\033[${cmp_col}mx${cmp_n}${cmp_bang}${RESET} "
+  fi
+  seg+="$(bar "$ctx_pct" 10 ctx_color)"
   seg+=" \033[$(ctx_color "$ctx_pct")m${ctx_pct}%${RESET}"
   (( ctx_tokens > 0 )) && seg+=" ${DIM}$(fmt_tokens "$ctx_tokens")${RESET}"
   row2+=("$seg")
@@ -553,7 +573,7 @@ if (( five_pct >= 0 )); then
     seg+="$(bar "$five_pct" 10)"
   fi
   seg+=" \033[$(pct_color "$five_pct")m${five_pct}%${RESET}"
-  (( five_reset > 0 )) && seg+=" ${DIM}↻$(fmt_reset "$five_reset")${RESET}"
+  (( five_reset > 0 )) && seg+=" ${DIM}↻ $(fmt_reset "$five_reset")${RESET}"
   row2+=("$seg")
 fi
 
@@ -565,7 +585,7 @@ if (( week_pct >= 0 )); then
     seg+="$(bar "$week_pct" 10)"
   fi
   seg+=" \033[$(pct_color "$week_pct")m${week_pct}%${RESET}"
-  (( week_reset > 0 )) && seg+=" ${DIM}↻$(fmt_reset "$week_reset")${RESET}"
+  (( week_reset > 0 )) && seg+=" ${DIM}↻ $(fmt_reset "$week_reset")${RESET}"
   row2+=("$seg")
 fi
 
@@ -589,7 +609,7 @@ if (( budget_pct >= 0 )); then
   fi
   seg+=" \033[$(pct_color "$budget_pct")m${budget_pct}%${RESET}"
   seg+=" ${DIM}${budget_used}/${budget_limit}${RESET}"
-  (( month_end > 0 )) && seg+=" ${DIM}↻$(fmt_reset "$month_end")${RESET}"
+  (( month_end > 0 )) && seg+=" ${DIM}↻ $(fmt_reset "$month_end")${RESET}"
   row2+=("$seg")
 fi
 

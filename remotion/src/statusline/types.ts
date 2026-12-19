@@ -70,6 +70,8 @@ export type StatuslineState = {
   ctx?: number;
   /** Raw context tokens. The segment prints them in thousands. Omit to hide. */
   ctxTokens?: number;
+  /** Compactions so far, drawn after `Ctx` as `x2`. Omit or 0 to hide. */
+  compactions?: number;
   five?: LimitWindow;
   week?: LimitWindow;
   fable?: LimitWindow;

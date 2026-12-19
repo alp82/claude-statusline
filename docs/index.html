@@ -799,14 +799,21 @@ const paceColor = (u, t) => {
 };
 /* ctx_color() :125 — tighter, because a full context window stops you at once */
 const ctxColor = p => p >= 50 ? 'var(--red)' : p >= 25 ? 'var(--yellow)' : 'var(--green)';
+/* compactions so far, statusline.sh's `x2`: four colours that each keep 3:1
+   on a dark and a light background, bold from 4, `!` from 5 and `!!` from 10.
+   Left out at zero. Ported to segments.ts as `compactionsField` — change one,
+   change the other. */
+const CMP_COLORS = ['rgb(190,130,0)', 'rgb(220,95,0)', 'rgb(230,70,70)', 'rgb(215,35,60)'];
+const cmpBadge = n => n > 0
+  ? `<span style="color:${CMP_COLORS[Math.min(n, 4) - 1]}${n >= 4 ? ';font-weight:bold' : ''}">x${n}${n >= 10 ? '!!' : n >= 5 ? '!' : ''}</span>` : '';
 
 /* fmt_reset() :177 — now / 45m / 7h9m / 3d10h */
 const fmtReset = secs => {
   const s = Math.max(0, Math.round(secs));
-  if (s <= 60) return '↻now';
-  if (s < 3600) return `↻${(s / 60) | 0}m`;
-  if (s < 86400) return `↻${(s / 3600) | 0}h${((s % 3600) / 60) | 0}m`;
-  return `↻${(s / 86400) | 0}d${((s % 86400) / 3600) | 0}h`;
+  if (s <= 60) return '↻ now';
+  if (s < 3600) return `↻ ${(s / 60) | 0}m`;
+  if (s < 86400) return `↻ ${(s / 3600) | 0}h${((s % 3600) / 60) | 0}m`;
+  return `↻ ${(s / 86400) | 0}d${((s % 86400) / 3600) | 0}h`;
 };
 /* fmt_tokens() :167 — context tokens in thousands, 1k … 999k. The page has only
    the percentage, so the count is derived from it against a 1M window, which is
@@ -916,7 +923,7 @@ function statusline(o = {}) {
     seg('dir',   (([d, b]) => `<span class="dir">${d}</span><span class="br">⎇ ${b}</span>`)(fitLocation(s.dir, s.branch))),
     seg('git',   `${gitFiles}<span class="pipe">│</span>${gitLines}`),
     seg('model', `<span class="star">★</span><span>${s.model}</span><span class="dot">·</span><span class="eff">${eff}</span>`),
-    seg('ctx',   `<span class="label">Ctx</span>${plainBar(ctx, ctxColor(ctx))}${pct(ctx, ctxColor(ctx))}${tok(ctx)}`),
+    seg('ctx',   `<span class="label">Ctx</span>${cmpBadge(s.cmp ?? 0)}${plainBar(ctx, ctxColor(ctx))}${pct(ctx, ctxColor(ctx))}${tok(ctx)}`),
     seg('five',  `<span class="label">5h</span>${stackedBar(five, s.fiveT, paceColor(five, s.fiveT), s.glow)}${pct(five, pctColor(five))}${reset(fmtReset(remaining(s.fiveT, FIVE_WINDOW)))}`),
     seg('week',  `<span class="label">7d</span>${stackedBar(week, s.weekT, paceColor(week, s.weekT))}${pct(week, pctColor(week))}${reset(fmtReset(remaining(s.weekT, WEEK_WINDOW)))}`),
     seg('fable', `<span class="label">Fable</span>${vertMeter(fable, s.weekT, paceColor(fable, s.weekT))}${pct(fable, pctColor(fable))}`),
@@ -974,7 +981,7 @@ const linear = p => p;
 const cyc = (p, peak, drain = 0.9, ease = linear) =>
   p < drain ? peak * ease(p / drain) : peak * (1 - (p - drain) / (1 - drain));
 /* where the 7-day window starts every loop: just past halfway, which is what
-   puts its countdown at ↻3d10h */
+   puts its countdown at ↻ 3d10h */
 const WEEK_ELAPSED = 51;
 /* compaction leaves a summary behind, so the context arc floors here, not at 0 */
 const CTX_FLOOR = 6;
@@ -1019,8 +1026,10 @@ const STORIES = [
       effort: p < EFFORT_SWITCH ? 'high' : 'low',
     };
   },
-  /* 02 — the context window fills, then compacts back to the summary */
-  p => ({ctx: CTX_FLOOR + cyc(p, 78 - CTX_FLOOR, 0.92, easeOut)}),
+  /* 02 — the context window fills, then compacts back to the summary, and the
+     first compaction shows up as `x1` the moment it drains. Ported to
+     stories.ts as `context` — change one, change the other. */
+  p => ({ctx: CTX_FLOOR + cyc(p, 78 - CTX_FLOOR, 0.92, easeOut), cmp: p >= 0.92 ? 1 : 0}),
   /* 03 — three subagents fill their own windows at their own pace while the
      main line's Ctx barely moves; the batch finishes and a new one starts,
      which is what makes it loop. Ported to stories.ts as `agents` — the ramps,

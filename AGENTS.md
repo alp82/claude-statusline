@@ -33,3 +33,5 @@ The five canonical triage roles, each label string equal to its name. See `docs/
 ### Domain docs
 
 Single-context — `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+The compaction count after `Ctx` (`x2`) is drawn three times: by `statusline.sh`, by `cmpBadge()` in `docs/index.html`, and by `compactionsField()` in `remotion/src/statusline/segments.ts`. The four colours, the bold step and the `!`/`!!` thresholds are the same in all three — change one, change the others. Story 02 (`context` in `stories.ts`) shows `x1` from the moment the window drains in both mockups.

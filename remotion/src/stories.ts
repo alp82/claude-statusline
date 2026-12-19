@@ -38,7 +38,7 @@ export const remaining = (
 
 /**
  * Where the 7-day window starts every loop: just past halfway, which is what
- * puts its countdown at `↻3d10h`. The Fable window resets with the 7-day one,
+ * puts its countdown at `↻ 3d10h`. The Fable window resets with the 7-day one,
  * so this one reading is the blue half of *both* bars — never two numbers.
  */
 export const WEEK_ELAPSED = 51;
@@ -156,7 +156,9 @@ const context: Story = {
   summary: 'context filling to 78%, then compacting back to the summary',
   at: (p) => {
     const ctx = CTX_FLOOR + cyc(p, 78 - CTX_FLOOR, 0.92, easeOut);
-    return {ctx, ctxTokens: ctxTokens(ctx)};
+    // the first compaction appears as `x1` the moment the window drains —
+    // the page's story 02 does the same. Change one, change the other.
+    return {ctx, ctxTokens: ctxTokens(ctx), compactions: p >= 0.92 ? 1 : 0};
   },
 };
 

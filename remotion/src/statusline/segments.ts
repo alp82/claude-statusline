@@ -23,6 +23,26 @@ export const fmtReset = (seconds: number): string => {
 export const partCells = (part: Part): number =>
   part.kind === 'text' ? [...part.text].length : part.width;
 
+/**
+ * Compactions so far, statusline.sh's `x2`: four colours that each keep 3:1 on
+ * a dark and a light background, bold from 4, `!` from 5 and `!!` from 10.
+ * Left out at zero. Ported from `cmpBadge` in docs/index.html — change one,
+ * change the other.
+ */
+const CMP_COLORS = ['rgb(190,130,0)', 'rgb(220,95,0)', 'rgb(230,70,70)', 'rgb(215,35,60)'];
+const compactionsField = (n: number): Part[] =>
+  n > 0
+    ? [
+        {
+          kind: 'text',
+          text: `x${n}${n >= 10 ? '!!' : n >= 5 ? '!' : ''}`,
+          color: CMP_COLORS[Math.min(n, 4) - 1],
+          bold: n >= 4,
+        },
+        {kind: 'text', text: ' ', color: colors.dim},
+      ]
+    : [];
+
 const segment = (id: Segment['id'], parts: Part[]): Segment => ({
   id,
   parts,
@@ -47,7 +67,7 @@ export const fmtTokens = (tokens: number): string =>
  * identical from frame to frame.
  */
 const PCT_CELLS = 4; // '100%'
-const RESET_CELLS = 7; // '↻6d23h' — the widest a 7-day countdown gets
+const RESET_CELLS = 8; // '↻ 6d23h' — the widest a 7-day countdown gets
 const TOKENS_CELLS = 4; // '999k'
 
 /** Right-aligned, so the digits grow leftward into the gap and the `%` never moves. */
@@ -59,7 +79,7 @@ const tokensField = (tokens: number): string =>
 
 /** Left-aligned: the `↻` is the anchor, so it stays put as the duration shortens. */
 const resetField = (seconds: number): string =>
-  `↻${fmtReset(seconds)}`.padEnd(RESET_CELLS);
+  `↻ ${fmtReset(seconds)}`.padEnd(RESET_CELLS);
 
 const limitSegment = (
   id: 'five' | 'week' | 'fable',
@@ -231,6 +251,7 @@ export const buildSegments = (state: StatuslineState): Segment[] => {
     const color = ctxColor(pct);
     const parts: Part[] = [
       {kind: 'text', text: 'Ctx ', color: colors.dim},
+      ...compactionsField(state.compactions ?? 0),
       {kind: 'bar', pct, width: BAR_CELLS, color},
       {kind: 'text', text: ` ${pctField(pct)}`, color},
     ];

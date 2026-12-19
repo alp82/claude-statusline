@@ -4,6 +4,25 @@ Notable changes, newest first. Dates instead of versions: the install one-liner
 always serves `main`, so a date names a state of `main` better than a version
 number would.
 
+## 2026-12-19
+
+### Added
+
+- **The number of compactions, next to Ctx.** After the first compaction the
+  context segment reads `Ctx x2 ▓▓░ 9% 90k`. The count comes from the
+  `compact_boundary` records in the session transcript (`transcript_path`),
+  so it costs one `grep` per render and survives a restart. Its colour steps
+  from amber (1) through orange (2) and coral (3) to bold crimson (4+), each
+  keeping 3:1 contrast on dark and light backgrounds, and it gains `!` at 5
+  and `!!` at 10. The landing page and the Remotion mockup draw it too: story
+  02 shows `x1` the moment the window compacts.
+
+### Fixed
+
+- Put a space between `↻` and the reset countdown (`↻ 3d10h`), so fonts that
+  draw the glyph wide no longer overlap it with the digits. The landing page
+  and the Remotion mockup match.
+
 ## 2026-11-05
 
 ### Fixed

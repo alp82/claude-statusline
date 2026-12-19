@@ -74,6 +74,8 @@ export type Story = {
   slug: string;
   /** One line on what the loop shows — the render script logs it. */
   summary: string;
+  /** Loop length in 8-second periods. Omit for one. */
+  periods?: number;
   /** Stacked bars that glow where usage overshoots the clock. */
   glow?: SegmentId[];
   /** The spend-against-clock race this loop can name. Omit where there is none. */
@@ -156,9 +158,36 @@ const context: Story = {
   summary: 'context filling to 78%, then compacting back to the summary',
   at: (p) => {
     const ctx = CTX_FLOOR + cyc(p, 78 - CTX_FLOOR, 0.92, easeOut);
-    // the first compaction appears as `x1` the moment the window drains —
-    // the page's story 02 does the same. Change one, change the other.
-    return {ctx, ctxTokens: ctxTokens(ctx), compactions: p >= 0.92 ? 1 : 0};
+    return {ctx, ctxTokens: ctxTokens(ctx)};
+  },
+};
+
+/**
+ * 03 — the compaction count. The window fills and compacts five times, and the
+ * count after `Ctx` steps through x1–x5 with its colours and the `!` from 5.
+ * The sixth fill holds at x5 and drains into a new session, which is what
+ * makes the loop seamless. Two periods long, so each fill has time to read.
+ * The badge keeps a 3-cell slot (`x5!`) on every frame so the bar never moves.
+ *
+ * Ported to the page (docs/index.html, story 03) — the phases, the 0.8 fill
+ * share and the peaks are the same numbers. Change one, change the other.
+ */
+const CMP_PHASES = 6;
+const CMP_FILL = 0.8;
+
+const compactions: Story = {
+  id: 'compactions',
+  slug: 'loop-compactions',
+  summary: 'the window compacting five times, the count after Ctx stepping x1 to x5',
+  periods: 2,
+  at: (p) => {
+    const k = Math.min(CMP_PHASES - 1, Math.floor(p * CMP_PHASES));
+    const f = p * CMP_PHASES - k;
+    const peak = k < CMP_PHASES - 1 ? 78 : 40;
+    const ctx = CTX_FLOOR + (peak - CTX_FLOOR) *
+      (f < CMP_FILL ? easeOut(f / CMP_FILL) : 1 - (f - CMP_FILL) / (1 - CMP_FILL));
+    const n = k < CMP_PHASES - 1 ? k + (f >= CMP_FILL ? 1 : 0) : k;
+    return {ctx, ctxTokens: ctxTokens(ctx), compactions: n, compactionsCells: 3};
   },
 };
 
@@ -168,7 +197,7 @@ const context: Story = {
  * starts late. The batch finishes near the end and a new one starts, which is
  * what makes the loop seamless.
  *
- * The arc is ported from the page (docs/index.html, story 03) — the ramps,
+ * The arc is ported from the page (docs/index.html, story 04) — the ramps,
  * peaks and the 0.94 turnover are the same numbers. Change one, change the
  * other. The page's story also creeps the docked line's `ctx`; the render has
  * no docked line, so only the rows are here.
@@ -338,7 +367,7 @@ const wholeLine: Story = {
 };
 
 /** Walkthrough order — the same order the page's sections run in. */
-export const STORIES: Story[] = [burn, context, agents, fable, lineStart, wholeLine];
+export const STORIES: Story[] = [burn, context, compactions, agents, fable, lineStart, wholeLine];
 
 export const storyById = (id: string): Story => {
   const story = STORIES.find((s) => s.id === id);

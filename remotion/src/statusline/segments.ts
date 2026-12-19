@@ -30,18 +30,19 @@ export const partCells = (part: Part): number =>
  * change the other.
  */
 const CMP_COLORS = ['rgb(190,130,0)', 'rgb(220,95,0)', 'rgb(230,70,70)', 'rgb(215,35,60)'];
-const compactionsField = (n: number): Part[] =>
-  n > 0
-    ? [
-        {
-          kind: 'text',
-          text: `x${n}${n >= 10 ? '!!' : n >= 5 ? '!' : ''}`,
-          color: CMP_COLORS[Math.min(n, 4) - 1],
-          bold: n >= 4,
-        },
-        {kind: 'text', text: ' ', color: colors.dim},
-      ]
-    : [];
+const compactionsField = (n: number, reserve = 0): Part[] => {
+  const text = n > 0 ? `x${n}${n >= 10 ? '!!' : n >= 5 ? '!' : ''}` : '';
+  if (!text && !reserve) return [];
+  return [
+    {
+      kind: 'text',
+      text: text.padEnd(reserve),
+      color: n > 0 ? CMP_COLORS[Math.min(n, 4) - 1] : colors.dim,
+      bold: n >= 4,
+    },
+    {kind: 'text', text: ' ', color: colors.dim},
+  ];
+};
 
 const segment = (id: Segment['id'], parts: Part[]): Segment => ({
   id,
@@ -251,7 +252,7 @@ export const buildSegments = (state: StatuslineState): Segment[] => {
     const color = ctxColor(pct);
     const parts: Part[] = [
       {kind: 'text', text: 'Ctx ', color: colors.dim},
-      ...compactionsField(state.compactions ?? 0),
+      ...compactionsField(state.compactions ?? 0, state.compactionsCells),
       {kind: 'bar', pct, width: BAR_CELLS, color},
       {kind: 'text', text: ` ${pctField(pct)}`, color},
     ];

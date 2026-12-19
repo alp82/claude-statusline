@@ -224,6 +224,16 @@ The number color shows usage: 🟩 under 50% · 🟨 50–80% · 🟥 over 80%
 The bar turns yellow at 25% and red at 50%. Start a new session at yellow.
 Answers get worse as the window fills.
 
+### Compactions
+
+![The Ctx bar filling and compacting five times while the count after Ctx steps from x1 in amber to a bold crimson x5!.](docs/assets/loop-compactions.gif)
+
+When the window fills, Claude Code compacts it into a summary. After the first
+compaction, `x1` appears after Ctx and counts every compaction in the session.
+It turns from amber to orange to coral, then bold crimson from 4, with `!`
+from 5 and `!!` from 10. Each compaction loses detail, so a high count means
+it is time for a new session.
+
 ### The agent panel
 
 Claude Code lists running subagents below the prompt. Each subagent shows its

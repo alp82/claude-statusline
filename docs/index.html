@@ -487,10 +487,11 @@ noscript img { display:block; width:100%; height:auto; }
     <nav class="stepnav">
       <a href="#s0" data-step="0"><i>01</i>Usage against time</a>
       <a href="#s1" data-step="1"><i>02</i>Context window</a>
-      <a href="#s2" data-step="2"><i>03</i>The agent panel</a>
-      <a href="#s3" data-step="3"><i>04</i>The Fable window</a>
-      <a href="#s4" data-step="4"><i>05</i>Repo and git state</a>
-      <a href="#s5" data-step="5"><i>06</i>Context and limits</a>
+      <a href="#s2" data-step="2"><i>03</i>Compactions</a>
+      <a href="#s3" data-step="3"><i>04</i>The agent panel</a>
+      <a href="#s4" data-step="4"><i>05</i>The Fable window</a>
+      <a href="#s5" data-step="5"><i>06</i>Repo and git state</a>
+      <a href="#s6" data-step="6"><i>07</i>Context and limits</a>
     </nav>
     <div class="grp">Reference</div>
     <nav>
@@ -583,36 +584,52 @@ noscript img { display:block; width:100%; height:auto; }
               alt="The Ctx bar filling to 78%, turning yellow then red, then compacting back down to the summary."></noscript>
           </div>
         </section>
-        <section class="step" id="s2" data-i="2" data-hue="#4ea895"
-                 style="--stepc:#4ea895">
+        <section class="step" id="s2" data-i="2" data-hue="#d0843a"
+                 style="--stepc:#d0843a">
           <div class="n">03</div>
+          <h2>Compactions</h2>
+          <p>When the window fills, Claude Code compacts it into a summary. After
+            the first compaction, <code>x1</code> appears after Ctx and counts every
+            compaction in the session. It turns from amber to orange to coral, then
+            bold crimson from 4, with <code>!</code> from 5 and <code>!!</code> from 10. Each
+            compaction loses detail, so a high count means it is time for a new
+            session.</p>
+          <div class="crop">
+            <div class="slh" data-crop="2" aria-hidden="true"></div>
+            <noscript><img src="assets/loop-compactions.gif" width="1000" height="200"
+              alt="The Ctx bar filling and compacting five times while the count after Ctx steps from x1 in amber to a bold crimson x5!."></noscript>
+          </div>
+        </section>
+        <section class="step" id="s3" data-i="3" data-hue="#4ea895"
+                 style="--stepc:#4ea895">
+          <div class="n">04</div>
           <h2>The agent panel</h2>
           <p>Each subagent shows its own context bar, model, and effort.</p>
           <!-- wide like the whole-line crop: a row with a model and an effort
                is wider than the 860px measure -->
           <div class="crop wide">
-            <div class="slh" data-crop="2" aria-hidden="true"></div>
+            <div class="slh" data-crop="3" aria-hidden="true"></div>
             <noscript><img src="assets/loop-agents.gif" width="1680" height="330"
               alt="Three agent rows, each with its own context bar, model and effort: one holds at 34%, one climbs into red, one starts late and stays green."></noscript>
           </div>
         </section>
-        <section class="step" id="s3" data-i="3" data-hue="#8f79c0"
+        <section class="step" id="s4" data-i="4" data-hue="#8f79c0"
                  style="--stepc:#8f79c0">
-          <div class="n">04</div>
+          <div class="n">05</div>
           <h2>The Fable window</h2>
           <p>Fable has its own weekly quota. The limit is usually lower than for other
             models, so it gets a glance instead of a track: two columns, your usage
             beside the week&#8217;s clock, and the exact number in the percentage.</p>
           <div class="crop">
-            <div class="slh" data-crop="3" aria-hidden="true"></div>
+            <div class="slh" data-crop="4" aria-hidden="true"></div>
             <noscript><img src="assets/loop-fable.gif" width="1000" height="200"
               alt="The Fable meter: two columns, the red usage height at full while the blue week-elapsed column climbs to the reset, then both drop to the floor."></noscript>
           </div>
         </section>
 
-        <section class="step" id="s4" data-i="4" data-hue="#6ea85c"
+        <section class="step" id="s5" data-i="5" data-hue="#6ea85c"
                  style="--stepc:#6ea85c">
-          <div class="n">05</div>
+          <div class="n">06</div>
           <h2>Repo and git state</h2>
           <p>The first row answers what you are working on and what you have done to it:
             the folder and the branch on the left, then how many files changed by kind
@@ -621,19 +638,19 @@ noscript img { display:block; width:100%; height:auto; }
           <!-- wide like the whole-line crop: the location, the counts and the gap
                the section is about are wider than the 860px measure -->
           <div class="crop wide">
-            <div class="slh" data-crop="4" aria-hidden="true"></div>
+            <div class="slh" data-crop="5" aria-hidden="true"></div>
             <noscript><img src="assets/loop-line-start.gif" width="1760" height="200"
               alt="The first row of the statusline: the folder and the branch hold still on the left while the working-tree counts fill up on the right — files modified, added, deleted and untracked, then the lines — until a commit empties them and the count starts again. The gap between the two never closes."></noscript>
           </div>
         </section>
-        <section class="step" id="s5" data-i="5" data-hue="#5891bd"
+        <section class="step" id="s6" data-i="6" data-hue="#5891bd"
                  style="--stepc:#5891bd">
-          <div class="n">06</div>
+          <div class="n">07</div>
           <h2>Context and limits</h2>
           <p>The second row is the instrument panel: how full the context window is, then
             the 5-hour limit and the 7-day and Fable windows.</p>
           <div class="crop wide">
-            <div class="slh" data-crop="5" aria-hidden="true"></div>
+            <div class="slh" data-crop="6" aria-hidden="true"></div>
             <noscript><img src="assets/loop-whole-line.gif" width="2240" height="180"
               alt="The whole statusline from Ctx rightward, every window moving at once."></noscript>
           </div>
@@ -804,8 +821,8 @@ const ctxColor = p => p >= 50 ? 'var(--red)' : p >= 25 ? 'var(--yellow)' : 'var(
    Left out at zero. Ported to segments.ts as `compactionsField` — change one,
    change the other. */
 const CMP_COLORS = ['rgb(190,130,0)', 'rgb(220,95,0)', 'rgb(230,70,70)', 'rgb(215,35,60)'];
-const cmpBadge = n => n > 0
-  ? `<span style="color:${CMP_COLORS[Math.min(n, 4) - 1]}${n >= 4 ? ';font-weight:bold' : ''}">x${n}${n >= 10 ? '!!' : n >= 5 ? '!' : ''}</span>` : '';
+const cmpBadge = (n, reserve = 0) => n > 0 || reserve
+  ? `<span style="min-width:${reserve}ch${n > 0 ? `;color:${CMP_COLORS[Math.min(n, 4) - 1]}` : ''}${n >= 4 ? ';font-weight:bold' : ''}">${n > 0 ? `x${n}${n >= 10 ? '!!' : n >= 5 ? '!' : ''}` : ''}</span>` : '';
 
 /* fmt_reset() :177 — now / 45m / 7h9m / 3d10h */
 const fmtReset = secs => {
@@ -923,7 +940,7 @@ function statusline(o = {}) {
     seg('dir',   (([d, b]) => `<span class="dir">${d}</span><span class="br">⎇ ${b}</span>`)(fitLocation(s.dir, s.branch))),
     seg('git',   `${gitFiles}<span class="pipe">│</span>${gitLines}`),
     seg('model', `<span class="star">★</span><span>${s.model}</span><span class="dot">·</span><span class="eff">${eff}</span>`),
-    seg('ctx',   `<span class="label">Ctx</span>${cmpBadge(s.cmp ?? 0)}${plainBar(ctx, ctxColor(ctx))}${pct(ctx, ctxColor(ctx))}${tok(ctx)}`),
+    seg('ctx',   `<span class="label">Ctx</span>${cmpBadge(s.cmp ?? 0, s.cmpCells ?? 0)}${plainBar(ctx, ctxColor(ctx))}${pct(ctx, ctxColor(ctx))}${tok(ctx)}`),
     seg('five',  `<span class="label">5h</span>${stackedBar(five, s.fiveT, paceColor(five, s.fiveT), s.glow)}${pct(five, pctColor(five))}${reset(fmtReset(remaining(s.fiveT, FIVE_WINDOW)))}`),
     seg('week',  `<span class="label">7d</span>${stackedBar(week, s.weekT, paceColor(week, s.weekT))}${pct(week, pctColor(week))}${reset(fmtReset(remaining(s.weekT, WEEK_WINDOW)))}`),
     seg('fable', `<span class="label">Fable</span>${vertMeter(fable, s.weekT, paceColor(fable, s.weekT))}${pct(fable, pctColor(fable))}`),
@@ -1026,10 +1043,19 @@ const STORIES = [
       effort: p < EFFORT_SWITCH ? 'high' : 'low',
     };
   },
-  /* 02 — the context window fills, then compacts back to the summary, and the
-     first compaction shows up as `x1` the moment it drains. Ported to
-     stories.ts as `context` — change one, change the other. */
-  p => ({ctx: CTX_FLOOR + cyc(p, 78 - CTX_FLOOR, 0.92, easeOut), cmp: p >= 0.92 ? 1 : 0}),
+  /* 02 — the context window fills, then compacts back to the summary */
+  p => ({ctx: CTX_FLOOR + cyc(p, 78 - CTX_FLOOR, 0.92, easeOut)}),
+  /* 03 — the window fills and compacts five times, the count after Ctx
+     stepping x1–x5; the sixth fill holds at x5 and drains into a new session.
+     Two periods long (CROPS), and the count keeps its 3-cell slot so the bar
+     never moves. Ported to stories.ts as `compactions` — the phases, the 0.8
+     fill share and the peaks are the same numbers. Change one, change the
+     other. */
+  p => {
+    const k = Math.min(5, Math.floor(p * 6)), f = p * 6 - k, peak = k < 5 ? 78 : 40;
+    const ctx = CTX_FLOOR + (peak - CTX_FLOOR) * (f < 0.8 ? easeOut(f / 0.8) : 1 - (f - 0.8) / 0.2);
+    return {ctx, cmp: k < 5 ? k + (f >= 0.8 ? 1 : 0) : 5, cmpCells: 3};
+  },
   /* 03 — three subagents fill their own windows at their own pace while the
      main line's Ctx barely moves; the batch finishes and a new one starts,
      which is what makes it loop. Ported to stories.ts as `agents` — the ramps,
@@ -1094,9 +1120,9 @@ const STORIES = [
 ];
 
 /* what each crop frames, and which segment the docked line keeps lit */
-const CROPS = [{only:'five'}, {only:'ctx'}, {panel:true}, {only:'fable'}, {head:true},
+const CROPS = [{only:'five'}, {only:'ctx'}, {only:'ctx', periods:2}, {panel:true}, {only:'fable'}, {head:true},
                {compact:true, k:1.35, cap:18}];
-const FOCUS = ['five', 'ctx', 'ctx', 'fable', null, null];
+const FOCUS = ['five', 'ctx', 'ctx', 'ctx', 'fable', null, null];
 
 /* ================= behaviour ================= */
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1252,15 +1278,19 @@ function annotate(i, s) {
   a.layer.innerHTML = html;
 }
 
-const paint = p => {
+/* a crop's progress: its own loop length, CROPS[i].periods of PERIOD each;
+   a still frame passes a number and every crop takes it as is */
+const progress = (t, i) => typeof t === 'number' ? t
+  : (t.now % (PERIOD * (CROPS[i].periods ?? 1))) / (PERIOD * (CROPS[i].periods ?? 1));
+const paint = t => {
   crops.forEach((holder, i) => {
-    const s = STORIES[i](p);
+    const s = STORIES[i](progress(t, i));
     holder.innerHTML = CROPS[i].panel ? agentPanel(s) : statusline({...CROPS[i], ...s});
     /* the annotation reads fields a story may leave alone, so it gets the
        filled-in line rather than the story's own partial */
     annotate(i, {...DEFAULTS, ...s});
   });
-  const s = STORIES[active](p);
+  const s = STORIES[active](progress(t, active));
   dock.innerHTML = statusline({rows: true, focus: FOCUS[active], ...s});
   pin.style.setProperty('--tint', steps[active].dataset.hue);
   pin.classList.add('tinted');
@@ -1276,7 +1306,7 @@ if (REDUCED) {
     prev = now;
     if (acc < 66) return;    // ~15fps — a time-lapse cadence, not a smooth one
     acc = 0;
-    paint((now % PERIOD) / PERIOD);
+    paint({now});
   };
   paint(STILL);              // paint once so the line is there on first frame
   requestAnimationFrame(tick);

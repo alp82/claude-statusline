@@ -3,7 +3,7 @@ import {Composition, Still} from 'remotion';
 import {Loop} from './Loop';
 import {Scaffold} from './Scaffold';
 import {Social} from './Social';
-import {LOOP_COMPOSITIONS, LOOP_FPS, LOOP_FRAMES, SOCIAL} from './compositions';
+import {LOOP_COMPOSITIONS, LOOP_FPS, SOCIAL} from './compositions';
 
 /**
  * The walkthrough loops and the social-preview still (#6), plus the #3
@@ -15,12 +15,12 @@ import {LOOP_COMPOSITIONS, LOOP_FPS, LOOP_FRAMES, SOCIAL} from './compositions';
  */
 export const RemotionRoot: React.FC = () => (
   <>
-    {LOOP_COMPOSITIONS.map(({id, storyId, width, height, fontSize, annotate}) => (
+    {LOOP_COMPOSITIONS.map(({id, storyId, width, height, fontSize, annotate, frames}) => (
       <Composition
         key={id}
         id={id}
         component={Loop}
-        durationInFrames={LOOP_FRAMES}
+        durationInFrames={frames}
         fps={LOOP_FPS}
         width={width}
         height={height}

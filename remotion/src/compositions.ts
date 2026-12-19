@@ -54,6 +54,8 @@ export type LoopComposition = {
   fontSize: number;
   /** Name the race this bar draws. */
   annotate: boolean;
+  /** Length in frames: `LOOP_FRAMES` per period of the story. */
+  frames: number;
 };
 
 /**
@@ -72,8 +74,10 @@ export const LOOP_COMPOSITIONS: LoopComposition[] = STORIES.map((story) => {
     : story.id === 'agents' ? AGENTS
     : story.id === 'line-start' ? HEAD
     : SINGLE;
-  if (!story.race) return {id: story.slug, storyId: story.id, ...base, annotate: false};
+  const frames = LOOP_FRAMES * (story.periods ?? 1);
+  if (!story.race) return {id: story.slug, storyId: story.id, ...base, annotate: false, frames};
   return {
+    frames,
     id: story.slug,
     storyId: story.id,
     ...base,

@@ -14,8 +14,12 @@ number would.
   so it costs one `grep` per render and survives a restart. Its colour steps
   from amber (1) through orange (2) and coral (3) to bold crimson (4+), each
   keeping 3:1 contrast on dark and light backgrounds, and it gains `!` at 5
-  and `!!` at 10. The landing page and the Remotion mockup draw it too: story
-  02 shows `x1` the moment the window compacts.
+  and `!!` at 10.
+- **A walkthrough step for the compaction count.** The landing page and the
+  README get a third story, `Compactions`, whose loop compacts the window five
+  times while the count steps from `x1` to `x5!`. The count keeps its slot on
+  every frame, so the bar never jumps. The context story is back to the plain
+  fill and drain.
 
 ### Fixed
 
